@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyPerson\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -52,6 +53,13 @@ class Person extends AbstractEntity implements Stringable
      */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     protected ?string $description = null;
+
+    /**
+     * The day they were born, when a source says it: with their name, what tells
+     * two namesakes apart.
+     */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    protected ?DateTimeImmutable $birthDate = null;
 
     /**
      * @var Collection<int, PersonIdentifier>
@@ -140,6 +148,18 @@ class Person extends AbstractEntity implements Stringable
     public function setDescription(?string $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    public function getBirthDate(): ?DateTimeImmutable
+    {
+        return $this->birthDate;
+    }
+
+    public function setBirthDate(?DateTimeImmutable $birthDate): static
+    {
+        $this->birthDate = $birthDate;
 
         return $this;
     }
