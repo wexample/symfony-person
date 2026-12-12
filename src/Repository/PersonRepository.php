@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyPerson\Repository;
 
+use Doctrine\ORM\QueryBuilder;
 use Wexample\SymfonyHelpers\Repository\AbstractRepository;
 use Wexample\SymfonyPerson\Entity\Person;
 use Wexample\SymfonyPerson\Entity\PersonIdentifier;
@@ -34,8 +35,7 @@ class PersonRepository extends AbstractRepository
         int $limit = 50,
         int $offset = 0
     ): array {
-        return $this->createQueryBuilder('person')
-            ->orderBy('person.displayName', 'ASC')
+        return $this->createByNameQueryBuilder()
             ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
@@ -53,6 +53,28 @@ class PersonRepository extends AbstractRepository
         string $fragment,
         int $limit
     ): array {
+        return $this->createBySlugContainingQueryBuilder($fragment)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Everyone, by name, as `person`: for an application to narrow down
+     * — to the people it shows — before reading a page of them.
+     */
+    public function createByNameQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('person')
+            ->orderBy('person.displayName', 'ASC');
+    }
+
+    /**
+     * The people whose address holds $fragment, as findBySlugContaining()
+     * orders them, as `person`: for an application to narrow down first.
+     */
+    public function createBySlugContainingQueryBuilder(string $fragment): QueryBuilder
+    {
         $escaped = addcslashes($fragment, '%_');
 
         return $this->createQueryBuilder('person')
@@ -61,10 +83,7 @@ class PersonRepository extends AbstractRepository
             ->setParameter('fragment', '%'.$escaped.'%')
             ->setParameter('prefix', $escaped.'%')
             ->orderBy('inside', 'ASC')
-            ->addOrderBy('person.displayName', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('person.displayName', 'ASC');
     }
 
     public function findOneBySlug(string $slug): ?Person
