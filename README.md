@@ -1,6 +1,6 @@
 # symfony-person
 
-Version: 5.0.2
+Version: 6.0.0
 
 People as the public knows them: one entry per person, however many sources name them, found again by the identifiers those sources give them
 
